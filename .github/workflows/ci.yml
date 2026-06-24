@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "codex/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Python package
+        run: |
+          cd hoprlab
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run Python tests
+        run: |
+          cd hoprlab
+          python -m pytest
+
+      - name: Build C benchmark
+        run: make -C hoprlab/native/c
+
+      - name: Build Rust benchmark
+        run: cargo build --manifest-path hoprlab/native/rust/Cargo.toml --release
+
+      - name: CLI smoke tests
+        run: |
+          cd hoprlab
+          hoprlab estimate configs/example_transformer.yaml --json
+          hoprlab simulate configs/example_transformer.yaml --json
+          hoprlab benchmark --matrix-size 64 --json
+          hoprlab test-reliability configs/example_transformer.yaml --json
+          python scripts/test_reliability_speed.py

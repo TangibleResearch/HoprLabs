@@ -1,0 +1,23 @@
+project:
+  name: tiny-transformer-test
+
+model:
+  type: transformer
+  parameters: null
+  layers: 6
+  hidden_size: 384
+  attention_heads: 6
+  context_length: 512
+  vocab_size: 32000
+
+training:
+  batch_size: 16
+  epochs: 3
+  learning_rate: 0.0003
+  precision: fp16
+  optimizer: adamw
+  dataset_tokens: 50000000
+
+hardware:
+  gpu_memory_gb: 8
+  target_tflops: 20
